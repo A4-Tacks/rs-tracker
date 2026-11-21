@@ -358,11 +358,14 @@ SOURCE_FILE@0..23312
       L_CURLY@736..737 "{"
       WHITESPACE@737..742 "\n    "
       FN@742..933
-        COMMENT@742..792 "/// Returns `true` if ..."
+        DOC_COMMENT@742..792
+          OUTER_DOC_COMMENT@742..792 "/// Returns `true` if ..."
         WHITESPACE@792..797 "\n    "
-        COMMENT@797..800 "///"
+        DOC_COMMENT@797..800
+          OUTER_DOC_COMMENT@797..800 "///"
         WHITESPACE@800..805 "\n    "
-        COMMENT@805..838 "/// [`Enter`]: VisitA ..."
+        DOC_COMMENT@805..838
+          OUTER_DOC_COMMENT@805..838 "/// [`Enter`]: VisitA ..."
         WHITESPACE@838..843 "\n    "
         ATTR@843..854
           POUND@843..844 "#"
@@ -423,11 +426,14 @@ SOURCE_FILE@0..23312
             R_CURLY@932..933 "}"
       WHITESPACE@933..939 "\n\n    "
       FN@939..1130
-        COMMENT@939..989 "/// Returns `true` if ..."
+        DOC_COMMENT@939..989
+          OUTER_DOC_COMMENT@939..989 "/// Returns `true` if ..."
         WHITESPACE@989..994 "\n    "
-        COMMENT@994..997 "///"
+        DOC_COMMENT@994..997
+          OUTER_DOC_COMMENT@994..997 "///"
         WHITESPACE@997..1002 "\n    "
-        COMMENT@1002..1035 "/// [`Leave`]: VisitA ..."
+        DOC_COMMENT@1002..1035
+          OUTER_DOC_COMMENT@1002..1035 "/// [`Leave`]: VisitA ..."
         WHITESPACE@1035..1040 "\n    "
         ATTR@1040..1051
           POUND@1040..1041 "#"
