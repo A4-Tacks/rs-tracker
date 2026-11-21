@@ -571,46 +571,68 @@ r#"fn foo(n: u8) -> Option<u8> {
 
     #[test]
     fn test_attr_tail_return() {
-        let mut s = trim_indent(r#"
+        let s = r#"
         fn foo() {
             let x = 2;
             #[cfg(test)]
             if cond {}
         }
-        "#);
-        let node = parse_source(&s);
-        let inserts = term_expr_inserts(&node, &s, Config { ..Default::default() });
-        edits::apply_inserts(inserts, &mut s);
-        expect![[r#"
+        "#;
+        let cfg = Config { ..Default::default() };
+        check_apply_and_remove(1, cfg, s, expect![[r#"
             fn foo() {#![cfg_attr(rustfmt, rustfmt::skip)]#![allow(unused_braces)]trait _IsTryOk{fn is_try_ok(&self)->bool;}impl<T,E>_IsTryOk for ::core::result::Result<T,E>{fn is_try_ok(&self)->bool{self.is_ok()}}impl<T>_IsTryOk for ::core::option::Option<T>{fn is_try_ok(&self)->bool{self.is_some()}}struct _S<T>(T);impl<T: ::core::fmt::Debug>_S<T>{fn _s(&self)->&T{&self.0}}impl<T>::core::fmt::Debug for _S<T>{fn fmt(&self,f:&mut::core::fmt::Formatter<'_>)->::core::fmt::Result{f.write_str("<opaque>")}}trait _Opaque {fn _s(&self)->&Self{self}}impl<T>_Opaque for _S<T>{}macro_rules!_track{(!)=>(());(!$t:tt)=>($t);(@$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);if !_IsTryOk::is_try_ok(&__val){let __s=&__val;println!("[track] foo tryret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!())}; __val });(+$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);let __s=&__val;println!("[track] foo return{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); __val });(%$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);let __s=&__val;println!("[track] foo endret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); __val });(%$s:tt,$e:stmt $(;)?)=>({{$e};let __val = ();let __s=&__val;println!("[track] foo endret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); });(*$s:tt)=>({println!("[track] foo labels{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); });(*$s:tt,$n:ident)=>({let __val = &$n;let __s=&__val;println!("[track] foo labels{} at {}:{} let {}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!(),::core::stringify!($n)); });}println!("[track] foo enter      at {}:{}",::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!());
                 let x = 2;
                 #[cfg(test)]
                 {_track!{%"'0  ",if cond {}}}
             }
-        "#]].assert_eq(&s);
+        "#]]);
     }
 
     #[test]
     fn test_inner_attr() {
-        let mut s = trim_indent(r#"
+        let s = r#"
         fn foo() {
             #![cfg_attr(docsrs, doc(cfg(x)))]
             let x = 2;
             #[cfg(test)]
             if cond {}
         }
-        "#);
-        let node = parse_source(&s);
-        let inserts = term_expr_inserts(&node, &s, Config { ..Default::default() });
-        edits::apply_inserts(inserts, &mut s);
-        expect![[r#"
+        "#;
+        let cfg = Config { ..Default::default() };
+        check_apply_and_remove(1, cfg, s, expect![[r#"
             fn foo() {#![cfg_attr(rustfmt, rustfmt::skip)]#![allow(unused_braces)]
                 #![cfg_attr(docsrs, doc(cfg(x)))]trait _IsTryOk{fn is_try_ok(&self)->bool;}impl<T,E>_IsTryOk for ::core::result::Result<T,E>{fn is_try_ok(&self)->bool{self.is_ok()}}impl<T>_IsTryOk for ::core::option::Option<T>{fn is_try_ok(&self)->bool{self.is_some()}}struct _S<T>(T);impl<T: ::core::fmt::Debug>_S<T>{fn _s(&self)->&T{&self.0}}impl<T>::core::fmt::Debug for _S<T>{fn fmt(&self,f:&mut::core::fmt::Formatter<'_>)->::core::fmt::Result{f.write_str("<opaque>")}}trait _Opaque {fn _s(&self)->&Self{self}}impl<T>_Opaque for _S<T>{}macro_rules!_track{(!)=>(());(!$t:tt)=>($t);(@$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);if !_IsTryOk::is_try_ok(&__val){let __s=&__val;println!("[track] foo tryret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!())}; __val });(+$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);let __s=&__val;println!("[track] foo return{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); __val });(%$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);let __s=&__val;println!("[track] foo endret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); __val });(%$s:tt,$e:stmt $(;)?)=>({{$e};let __val = ();let __s=&__val;println!("[track] foo endret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); });(*$s:tt)=>({println!("[track] foo labels{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); });(*$s:tt,$n:ident)=>({let __val = &$n;let __s=&__val;println!("[track] foo labels{} at {}:{} let {}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!(),::core::stringify!($n)); });}println!("[track] foo enter      at {}:{}",::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!());
                 let x = 2;
                 #[cfg(test)]
                 {_track!{%"'0  ",if cond {}}}
             }
-        "#]].assert_eq(&s);
+        "#]]);
+
+        // NOTE: 对 INNER DOC COMMENT 的处理并不够棒, 但好在通常足够边缘
+        // 并不想新增换行, 因为那样会影响行号
+        let s = r#"
+        fn foo() {
+            #![cfg_attr(docsrs, doc(cfg(x)))]
+            //! xxx
+            /// yyy
+            struct Yyy;
+            let x = 2;
+            #[cfg(test)]
+            if cond {}
+        }
+        "#;
+        let cfg = Config { ..Default::default() };
+        check_apply_and_remove(1, cfg, s, expect![[r#"
+            fn foo() {#![cfg_attr(rustfmt, rustfmt::skip)]#![allow(unused_braces)]
+                #![cfg_attr(docsrs, doc(cfg(x)))]trait _IsTryOk{fn is_try_ok(&self)->bool;}impl<T,E>_IsTryOk for ::core::result::Result<T,E>{fn is_try_ok(&self)->bool{self.is_ok()}}impl<T>_IsTryOk for ::core::option::Option<T>{fn is_try_ok(&self)->bool{self.is_some()}}struct _S<T>(T);impl<T: ::core::fmt::Debug>_S<T>{fn _s(&self)->&T{&self.0}}impl<T>::core::fmt::Debug for _S<T>{fn fmt(&self,f:&mut::core::fmt::Formatter<'_>)->::core::fmt::Result{f.write_str("<opaque>")}}trait _Opaque {fn _s(&self)->&Self{self}}impl<T>_Opaque for _S<T>{}macro_rules!_track{(!)=>(());(!$t:tt)=>($t);(@$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);if !_IsTryOk::is_try_ok(&__val){let __s=&__val;println!("[track] foo tryret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!())}; __val });(+$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);let __s=&__val;println!("[track] foo return{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); __val });(%$s:tt,$($e:expr)?)=>({let __val = _track!(!$($e)?);let __s=&__val;println!("[track] foo endret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); __val });(%$s:tt,$e:stmt $(;)?)=>({{$e};let __val = ();let __s=&__val;println!("[track] foo endret{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); });(*$s:tt)=>({println!("[track] foo labels{} at {}:{}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!()); });(*$s:tt,$n:ident)=>({let __val = &$n;let __s=&__val;println!("[track] foo labels{} at {}:{} let {}",$s,::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!(),::core::stringify!($n)); });}println!("[track] foo enter      at {}:{}",::core::file!().rsplit_once(['/','\\']).map_or(::core::file!(), |x|x.1),::core::line!());
+                //! xxx
+                /// yyy
+                struct Yyy;
+                let x = 2;
+                #[cfg(test)]
+                {_track!{%"'0  ",if cond {}}}
+            }
+        "#]]);
     }
 
     #[test]
