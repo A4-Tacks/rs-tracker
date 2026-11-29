@@ -7,9 +7,11 @@ pub fn remove_tracks(node: &node::Node, src: &str) -> Vec<TextRange> {
     node.visit(&mut |node, action| Some(if action.is_enter() {
         let handler = &mut Handler { src, node, deletes: &mut deletes };
         handle_expr_macro_call_block(handler);
+        handle_expr_macro_call_paren(handler);
         handle_pre_decl_unused_block_attr(handler);
         handle_pre_decl_traits(handler);
         handle_pre_decl_struct(handler);
+        handle_pre_decl_fn(handler);
         handle_pre_decl_macro_rules(handler);
         handle_pre_decl_enter(handler);
         handler_remove_closure_comment(handler);
@@ -69,6 +71,35 @@ fn handle_expr_macro_call_block(Handler { src, node, deletes }: &mut Handler) ->
     None
 }
 
+fn handle_expr_macro_call_paren(Handler { src, node, deletes }: &mut Handler) -> Option<()> {
+    if node.kind != "CALL_EXPR" {
+        return None;
+    }
+    let paren = node.find_children("PAREN_EXPR")?;
+    if &src[paren] != "(__s)" {
+        return None;
+    }
+    let call = node.find_children("ARG_LIST")?
+        .find_children("MACRO_EXPR")?
+        .find_children("MACRO_CALL")?;
+    let path = call.find_children("PATH")?;
+    if &src[path] != "_track" {
+        return None;
+    }
+    let tt = call.find_children("TOKEN_TREE")?;
+    let ty = tt.next_of(Pred(kind::is_delim)).map(|it| &src[it])?;
+
+    if ty == "@" {
+        let r_delim = tt.find_children("R_CURLY").or_else(|| tt.find_children("R_PAREN"))?;
+        let comma = tt.find_children("COMMA")?;
+
+        deletes.push(TextRange::new(paren.start(), comma.end()));
+        deletes.push(TextRange::new(r_delim.start(), node.end()));
+    }
+
+    None
+}
+
 fn handle_pre_decl_unused_block_attr(Handler { src, node, deletes }: &mut Handler) -> Option<()> {
     if node.kind != "STMT_LIST" {
         return None;
@@ -121,6 +152,18 @@ fn handle_pre_decl_struct(Handler { src, node, deletes }: &mut Handler) -> Optio
         }
         deletes.push(next.range());
     }
+    None
+}
+
+fn handle_pre_decl_fn(Handler { src, node, deletes }: &mut Handler) -> Option<()> {
+    if node.kind != "STMT_LIST" {
+        return None;
+    }
+    let fn_ = node.find_children("FN")?;
+    if &src[fn_.find_children("NAME")?] != "__s" {
+        return None;
+    }
+    deletes.push(fn_.range());
     None
 }
 

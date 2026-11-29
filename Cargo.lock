@@ -120,7 +120,7 @@ dependencies = [
 
 [[package]]
 name = "rs-tracker"
-version = "0.6.6"
+version = "0.6.7"
 dependencies = [
  "contains-match",
  "dissimilar",
